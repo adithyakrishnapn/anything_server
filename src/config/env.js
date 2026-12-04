@@ -21,11 +21,6 @@ const corsOrigin = required("CORS_ORIGIN");
 const accessTokenTtl = process.env.ACCESS_TOKEN_TTL || "15m";
 const refreshTokenTtl = process.env.REFRESH_TOKEN_TTL || "7d";
 const nodeEnv = process.env.NODE_ENV || "development";
-const defaultAdminEmails = (process.env.DEFAULT_ADMIN_EMAILS || "")
-  .split(",")
-  .map((email) => email.trim().toLowerCase())
-  .filter(Boolean);
-
 module.exports = {
   port,
   dbUrl,
@@ -35,7 +30,6 @@ module.exports = {
   accessTokenTtl,
   refreshTokenTtl,
   nodeEnv,
-  defaultAdminEmails,
   redisUsername,
   redisPassword,
   redisHost,

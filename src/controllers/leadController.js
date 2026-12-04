@@ -4,12 +4,12 @@ const Lead = require("../models/Lead");
 const { asyncHandler } = require("../utils/asyncHandler");
 
 const leadSchema = z.object({
-  name: z.string().trim().min(1),
-  email: z.string().trim().email(),
-  phone: z.string().trim().optional(),
-  company: z.string().trim().optional(),
-  industry: z.string().trim().optional(),
-  message: z.string().trim().optional(),
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(254),
+  phone: z.string().trim().max(40).optional(),
+  company: z.string().trim().max(160).optional(),
+  industry: z.string().trim().max(120).optional(),
+  message: z.string().trim().max(5000).optional(),
   source: z.string().trim().optional(),
   status: z.enum(["new", "contacted", "qualified", "won", "lost"]).optional(),
   notes: z.string().trim().optional(),
@@ -17,6 +17,15 @@ const leadSchema = z.object({
 });
 
 const updateLeadSchema = leadSchema.partial();
+const publicLeadSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(254),
+  company: z.string().trim().max(160).optional(),
+  industry: z.string().trim().max(120).optional(),
+  message: z.string().trim().min(10).max(5000),
+  source: z.string().trim().max(120).optional(),
+  website: z.string().trim().optional(),
+});
 
 function normalizeLead(data, defaults = {}) {
   const nextFollowupAt = data.nextFollowupAt || defaults.nextFollowupAt;
@@ -53,7 +62,10 @@ function buildSearchQuery(search) {
 }
 
 const createLeadPublic = asyncHandler(async (req, res) => {
-  const data = leadSchema.parse(req.body);
+  if (req.body?.website) {
+    return res.status(400).json({ message: "Invalid form submission" });
+  }
+  const data = publicLeadSchema.parse(req.body);
   const lead = await Lead.create(normalizeLead(data, { source: data.source || "website" }));
 
   return res.status(201).json({ lead });

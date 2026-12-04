@@ -10,7 +10,6 @@ const {
   accessTokenTtl,
   refreshTokenTtl,
   nodeEnv,
-  defaultAdminEmails,
 } = require("../config/env");
 const { asyncHandler } = require("../utils/asyncHandler");
 
@@ -58,8 +57,30 @@ function setRefreshCookie(res, token) {
     httpOnly: true,
     secure: nodeEnv === "production",
     sameSite: "lax",
+    path: "/",
     maxAge,
   });
+}
+
+function setAccessCookie(res, token) {
+  res.cookie("accessToken", token, {
+    httpOnly: true,
+    secure: nodeEnv === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: toSeconds(accessTokenTtl) * 1000,
+  });
+}
+
+function clearAuthCookies(res) {
+  const options = {
+    httpOnly: true,
+    secure: nodeEnv === "production",
+    sameSite: "lax",
+    path: "/",
+  };
+  res.clearCookie("accessToken", options);
+  res.clearCookie("refreshToken", options);
 }
 
 function safeUser(user) {
@@ -80,7 +101,7 @@ const signup = asyncHandler(async (req, res) => {
 
   const passwordHash = await bcrypt.hash(data.password, 10);
   const emailLower = data.email.toLowerCase();
-  const role = defaultAdminEmails.includes(emailLower) ? "admin" : "user";
+  const role = "user";
 
   const user = await User.create({
     name: data.name,
@@ -115,8 +136,9 @@ const login = asyncHandler(async (req, res) => {
   );
 
   setRefreshCookie(res, refreshToken);
+  setAccessCookie(res, accessToken);
 
-  return res.json({ accessToken, user: safeUser(user) });
+  return res.json({ user: safeUser(user) });
 });
 
 const logout = asyncHandler(async (req, res) => {
@@ -124,7 +146,7 @@ const logout = asyncHandler(async (req, res) => {
     await redisClient.del(`refresh:${req.user.id}`);
   }
 
-  res.clearCookie("refreshToken");
+  clearAuthCookies(res);
   return res.json({ ok: true });
 });
 
@@ -162,8 +184,9 @@ const refresh = asyncHandler(async (req, res) => {
   );
 
   setRefreshCookie(res, newRefreshToken);
+  setAccessCookie(res, accessToken);
 
-  return res.json({ accessToken });
+  return res.json({ ok: true });
 });
 
 const me = asyncHandler(async (req, res) => {

@@ -2,6 +2,7 @@ const express = require("express");
 
 const { auth } = require("../middlewares/auth");
 const { requireAdmin } = require("../middlewares/requireAdmin");
+const { csrfProtection } = require("../middlewares/csrfProtection");
 const {
   createLead,
   deleteLead,
@@ -13,7 +14,7 @@ const { getDashboard } = require("../controllers/analyticsController");
 
 const router = express.Router();
 
-router.use(auth, requireAdmin);
+router.use(auth, csrfProtection, requireAdmin);
 
 router.get("/dashboard", getDashboard);
 router.get("/leads", listLeads);
