@@ -11,6 +11,8 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@emailjs/nodejs": "^5.0.2",
+    "@google-cloud/storage": "^7.16.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
@@ -19,10 +21,9 @@
     "express-rate-limit": "^7.4.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "@google-cloud/storage": "^7.16.0",
-    "multer": "^2.0.2",
     "mongoose": "^8.9.3",
     "morgan": "^1.10.0",
+    "multer": "^2.0.2",
     "redis": "^4.7.0",
     "sitemap": "^9.0.1",
     "slugify": "^1.6.6",

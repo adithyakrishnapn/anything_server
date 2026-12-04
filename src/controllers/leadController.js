@@ -1,6 +1,7 @@
 const { z } = require("zod");
 
 const Lead = require("../models/Lead");
+const { sendLeadNotification, sendLeadFollowup } = require("../services/emailService");
 const { asyncHandler } = require("../utils/asyncHandler");
 
 const leadSchema = z.object({
@@ -67,8 +68,16 @@ const createLeadPublic = asyncHandler(async (req, res) => {
   }
   const data = publicLeadSchema.parse(req.body);
   const lead = await Lead.create(normalizeLead(data, { source: data.source || "website" }));
+  let notification = "sent";
 
-  return res.status(201).json({ lead });
+  try {
+    await sendLeadNotification(lead);
+  } catch (error) {
+    notification = "failed";
+    console.error("Lead notification email failed.", error.message);
+  }
+
+  return res.status(201).json({ lead, notification });
 });
 
 const listLeads = asyncHandler(async (req, res) => {
@@ -139,8 +148,8 @@ const deleteLead = asyncHandler(async (req, res) => {
 
 const logFollowup = asyncHandler(async (req, res) => {
   const followupSchema = z.object({
-    subject: z.string().trim().optional(),
-    message: z.string().trim().optional(),
+    subject: z.string().trim().max(200).optional(),
+    message: z.string().trim().max(5000).optional(),
   });
 
   const data = followupSchema.parse(req.body);
@@ -148,6 +157,16 @@ const logFollowup = asyncHandler(async (req, res) => {
 
   if (!lead) {
     return res.status(404).json({ message: "Lead not found" });
+  }
+
+  try {
+    await sendLeadFollowup(lead, data);
+  } catch (error) {
+    console.error("Lead follow-up email failed.", error.message);
+    const emailError = new Error("Could not send follow-up email.");
+    emailError.status = 502;
+    emailError.expose = true;
+    throw emailError;
   }
 
   lead.followupCount += 1;

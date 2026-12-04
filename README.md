@@ -53,6 +53,7 @@ Mongoose models define the document schemas; MongoDB does not require a separate
 - Public contact details, social links, default metadata, GA4, and Search Console settings are read by the website from the public settings endpoint and revalidated every 60 seconds.
 - Public registration cannot create admin accounts. Use the bootstrap command once, then add accounts from the admin panel.
 - Contact submissions are validated server-side, rate-limited, and include a honeypot field.
+- Contact notification and admin lead follow-up emails are sent by the API through EmailJS. Set `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID`, and `EMAILJS_TEMPLATE_ID` in the backend environment; `EMAILJS_PRIVATE_KEY` is optional but recommended. Enable non-browser API requests in EmailJS account security, and configure the recipient in the template's **To Email** field. A lead is retained if its notification email fails.
 - Blog and case-study content is rendered as Markdown with raw HTML disabled on the frontend.
 - Redis is optional. Configure the GCS variables to enable image uploads; the bucket must be configured for public reads for assets used on public pages.
 - Scheduled blog and case-study publication is checked by the server scheduler. Keep the API process running for scheduled transitions.

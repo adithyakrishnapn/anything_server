@@ -21,6 +21,10 @@ const corsOrigin = required("CORS_ORIGIN");
 const accessTokenTtl = process.env.ACCESS_TOKEN_TTL || "15m";
 const refreshTokenTtl = process.env.REFRESH_TOKEN_TTL || "7d";
 const nodeEnv = process.env.NODE_ENV || "development";
+const emailjsPublicKey = process.env.EMAILJS_PUBLIC_KEY;
+const emailjsPrivateKey = process.env.EMAILJS_PRIVATE_KEY;
+const emailjsServiceId = process.env.EMAILJS_SERVICE_ID;
+const emailjsTemplateId = process.env.EMAILJS_TEMPLATE_ID;
 module.exports = {
   port,
   dbUrl,
@@ -33,5 +37,9 @@ module.exports = {
   redisUsername,
   redisPassword,
   redisHost,
-  redisPort
+  redisPort,
+  emailjsPublicKey,
+  emailjsPrivateKey,
+  emailjsServiceId,
+  emailjsTemplateId
 };
